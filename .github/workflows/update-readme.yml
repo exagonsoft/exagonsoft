@@ -23,12 +23,30 @@ jobs:
       - name: Checkout profile repository
         uses: actions/checkout@v5
         with:
+          ref: main
           fetch-depth: 0
+          persist-credentials: true
+
+      - name: Configure Git identity
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
       - name: Update recent GitHub activity
         uses: jamesgeorge007/github-activity-readme@master
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
+          GH_USERNAME: exagonsoft
+          TARGET_FILE: README.md
           COMMIT_MSG: "chore(profile): update recent engineering activity"
           MAX_LINES: 10
+          FILTER_EVENTS: "IssueCommentEvent,IssuesEvent,PullRequestEvent,ReleaseEvent,PushEvent,CreateEvent"
+
+      - name: Diagnose failure
+        if: failure()
+        run: |
+          git status
+          git branch --show-current
+          git diff --stat
+          git log -3 --oneline
