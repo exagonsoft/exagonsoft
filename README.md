@@ -409,6 +409,17 @@ flowchart TD
 
 ---
 
+## Recent engineering activity
+
+A live snapshot of my latest public engineering activity across GitHub.
+
+<!--START_SECTION:activity-->
+<!--END_SECTION:activity-->
+
+<sub>Automatically updated every hour through GitHub Actions.</sub>
+
+---
+
 ## Engineering activity
 
 <div align="center">
