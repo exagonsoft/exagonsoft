@@ -1,0 +1,59 @@
+
+name: Generate Signal Field Analytics
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "30 6 * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: profile-signal
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+
+      - name: Generate Signal Field
+        uses: shinpr/github-profile-stats@49b5f7091182a45f3ef93923505b660c6da5f835
+        id: stats
+        with:
+          username: ${{ github.repository_owner }}
+          token: ${{ github.token }}
+          profile: signal-field
+
+      - name: Validate and stage SVG assets
+        env:
+          READY_DIR: ${{ steps.stats.outputs.ready-dir }}
+        run: |
+          mkdir -p assets/metrics
+
+          cp "$READY_DIR"/signal-field-*.svg assets/metrics/
+
+          test -s assets/metrics/signal-field-wide-light.svg
+          test -s assets/metrics/signal-field-wide-dark.svg
+          test -s assets/metrics/signal-field-compact-light.svg
+          test -s assets/metrics/signal-field-compact-dark.svg
+
+          git add assets/metrics/signal-field-*.svg
+
+      - name: Publish analytics
+        run: |
+          if git diff --cached --quiet; then
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git commit -m "chore(profile): update Signal Field analytics"
+          git pull --rebase
+          git push
