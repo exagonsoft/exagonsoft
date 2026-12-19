@@ -1,20 +1,34 @@
-name: Update README
+
+name: Update README Activity
 
 on:
   schedule:
-    - cron: '*/30 * * * *'
+    - cron: "0 * * * *"
   workflow_dispatch:
 
+permissions:
+  contents: write
+
+concurrency:
+  group: profile-readme-activity
+  cancel-in-progress: false
+
 jobs:
-  build:
+  update:
+    name: Update recent engineering activity
     runs-on: ubuntu-latest
-    name: Update this repo's README with recent activity
+    timeout-minutes: 10
 
     steps:
-      - uses: actions/checkout@v2
-      - uses: exagonsoft/exagonsoft
+      - name: Checkout profile repository
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Update recent GitHub activity
+        uses: jamesgeorge007/github-activity-readme@master
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          COMMIT_MSG: 'Tracking the most recent activities.' 
+          COMMIT_MSG: "chore(profile): update recent engineering activity"
           MAX_LINES: 10
